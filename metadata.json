@@ -1,0 +1,5 @@
+{
+  "name": "Interactive CSS Trainer",
+  "description": "An interactive trainer to learn CSS. Write styles, see a live preview against sample HTML, and compare it to the goal.",
+  "requestFramePermissions": []
+}

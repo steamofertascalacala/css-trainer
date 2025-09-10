@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Interactive CSS Trainer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load UMD libraries which attach to the window object -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <!-- Load Babel to transpile JSX on the fly -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body class="bg-slate-900 text-slate-200">
+    <div id="root"></div>
+
+    <!-- The entire application is now inside this single script tag -->
+    <script type="text/babel">
+// --- constants.ts ---
+const LESSONS = [
+    // === Block 1: Fundamental Styles ===
+    {
+        id: 1,
+        title: 'Property: color',
+        instruction: 'The most basic style! Select all paragraph (<p>) elements and change their text color to `tomato`.',
+        exampleCode: 'p {\n  color: blue;\n}',
+        sampleHtml: '<h1>A Heading</h1>\n<p>This is a paragraph.</p>\n<div>\n  <p>This is another paragraph inside a div.</p>\n</div>',
+        goalCss: 'p {\n  color: tomato;\n}',
+    },
+    {
+        id: 2,
+        title: 'Property: background-color',
+        instruction: 'Let\'s give elements a background. Select the `div` element and give it a `lightblue` background color.',
+        exampleCode: 'div {\n  background-color: grey;\n}',
+        sampleHtml: '<p>Some text</p>\n<div style="padding: 10px;">A div element</div>',
+        goalCss: 'div {\n  background-color: lightblue;\n}',
+    },
+    {
+        id: 3,
+        title: 'Property: font-size',
+        instruction: 'You can change the size of text. Select the `body` element and set its `font-size` to `18px`.',
+        exampleCode: 'body {\n  font-size: 16px;\n}',
+        sampleHtml: '<h1>Main Title</h1>\n<p>This is a paragraph with some text.</p>\n<ul><li>List item 1</li><li>List item 2</li></ul>',
+        goalCss: 'body {\n  font-size: 18px;\n}',
+    },
+    {
+        id: 4,
+        title: 'Property: font-weight & style',
+        instruction: 'Make text stand out. Make all `h1` elements `bold` and the paragraph `italic`.',
+        exampleCode: 'h1 {\n  font-weight: normal;\n}\n\np {\n  font-style: normal;\n}',
+        sampleHtml: '<h1>This is an important heading.</h1>\n<p>This sentence should be in italics.</p>',
+        goalCss: 'h1 {\n  font-weight: bold;\n}\n\np {\n  font-style: italic;\n}',
+    },
+    {
+        id: 5,
+        title: 'Property: text-align',
+        instruction: 'Control the alignment of text. Center-align the text of the `h1` and right-align the text of the `p`.',
+        exampleCode: 'h1 {\n  text-align: left;\n}\n\np {\n  text-align: left;\n}',
+        sampleHtml: '<h1>A Centered Heading</h1>\n<p>This paragraph should be on the right.</p>',
+        goalCss: 'h1 {\n  text-align: center;\n}\n\np {\n  text-align: right;\n}',
+    },
+    {
+        id: 6,
+        title: 'Combining Properties',
+        instruction: 'An element can have many styles. Select the div and give it a `teal` text color, a `beige` background, and `20px` of padding.',
+        exampleCode: 'div {\n  color: black;\n  background-color: white;\n  padding: 0;\n}',
+        sampleHtml: '<div style="border: 1px solid black;">Combine styles on this element.</div>',
+        goalCss: 'div {\n  color: teal;\n  background-color: beige;\n  padding: 20px;\n}',
+    },
+    
+    // === Block 2: Selectors ===
+    {
+        id: 7,
+        title: 'Selector: class',
+        instruction: 'Now let\'s get specific. Select only the elements with the class `highlight` and give them a yellow background color.',
+        exampleCode: '.your-class {\n  background-color: lightblue;\n}',
+        sampleHtml: '<p class="highlight">This paragraph should be highlighted.</p>\n<p>This one should not.</p>\n<div class="highlight">This div should also be highlighted.</div>',
+        goalCss: '.highlight {\n  background-color: yellow;\n}',
+    },
+    {
+        id: 8,
+        title: 'Selector: id',
+        instruction: 'For one-of-a-kind elements, use an ID. Select the element with the ID `unique-element` and give it a `2px solid blue` border.',
+        exampleCode: '#your-id {\n  border: 1px solid black;\n}',
+        sampleHtml: '<div>\n  <p id="unique-element">This specific paragraph needs a border.</p>\n  <p>This one does not.</p>\n</div>',
+        goalCss: '#unique-element {\n  border: 2px solid blue;\n}',
+    },
+    
+    // === Block 3: Box Model ===
+    {
+        id: 9,
+        title: 'Box Model: Padding',
+        instruction: 'Padding adds space inside an element. Give the `div` with the class `box` a padding of `20px` on all sides.',
+        exampleCode: '.box {\n  padding: 0;\n}',
+        sampleHtml: '<div class="box" style="background-color: lightblue;">\n  This box needs some internal space.\n</div>',
+        goalCss: '.box {\n  padding: 20px;\n}',
+    },
+    {
+        id: 10,
+        title: 'Box Model: Margin',
+        instruction: 'Margin adds space outside an element. Give the two boxes some space between them by setting their `margin` to `15px`.',
+        exampleCode: '.box {\n  margin: 0;\n}',
+        sampleHtml: '<div class="box" style="background-color: lightcoral; display: inline-block;">Box 1</div>\n<div class="box" style="background-color: lightgreen; display: inline-block;">Box 2</div>',
+        goalCss: '.box {\n  margin: 15px;\n}',
+    },
+    {
+        id: 11,
+        title: 'Box Model: Borders',
+        instruction: 'Give the element with id `profile-card` a `5px` `dotted` `purple` border.',
+        exampleCode: '#profile-card {\n  border: 1px solid black;\n}',
+        sampleHtml: '<div id="profile-card" style="padding: 10px;">\n  I am a profile card.\n</div>',
+        goalCss: '#profile-card {\n  border: 5px dotted purple;\n}',
+    },
+
+    // === Block 4: Sizing ===
+     {
+        id: 12,
+        title: 'Sizing: Width & Height',
+        instruction: 'Control the dimensions of an element. Make the `div` with class `resizable` have a `width` of `200px` and a `height` of `100px`.',
+        exampleCode: '.resizable {\n  /* your code here */\n}',
+        sampleHtml: '<div class="resizable" style="background-color: #eee; border: 1px solid #ccc;">This box should be a specific size.</div>',
+        goalCss: '.resizable {\n  width: 200px;\n  height: 100px;\n}',
+    },
+
+    // === Block 5: Layout ===
+    {
+        id: 13,
+        title: 'Flexbox: Container',
+        instruction: 'Make the `div` with the ID `container` a flex container. Align its children in a `row` and center them horizontally (`justify-content`).',
+        exampleCode: '#container {\n  display: flex;\n}',
+        sampleHtml: '<div id="container" style="border: 2px solid #333; height: 100px;">\n  <div style="background-color: lightblue; padding: 10px;">Item 1</div>\n  <div style="background-color: lightcoral; padding: 10px;">Item 2</div>\n  <div style="background-color: lightgreen; padding: 10px;">Item 3</div>\n</div>',
+        goalCss: '#container {\n  display: flex;\n  flex-direction: row;\n  justify-content: center;\n}',
+    },
+    {
+        id: 14,
+        title: 'Flexbox: Alignment',
+        instruction: 'Using the flex container from the last lesson, now also center the items vertically using `align-items`.',
+        exampleCode: '#container {\n  display: flex;\n  justify-content: center;\n}',
+        sampleHtml: '<div id="container" style="border: 2px solid #333; height: 100px; display: flex; justify-content: center;">\n  <div style="background-color: lightblue; padding: 10px;">Item 1</div>\n  <div style="background-color: lightcoral; padding: 10px;">Item 2</div>\n  <div style="background-color: lightgreen; padding: 10px;">Item 3</div>\n</div>',
+        goalCss: '#container {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n}',
+    },
+    {
+        id: 15,
+        title: 'Grid: Container',
+        instruction: 'Make the `div` with ID `grid-container` a grid with 3 equal-width columns and a `10px` gap between items.',
+        exampleCode: '#grid-container {\n  display: grid;\n}',
+        sampleHtml: '<div id="grid-container" style="border: 2px solid #333;">\n  <div style="background-color: lightblue; padding: 10px;">1</div>\n  <div style="background-color: lightcoral; padding: 10px;">2</div>\n  <div style="background-color: lightgreen; padding: 10px;">3</div>\n  <div style="background-color: gold; padding: 10px;">4</div>\n  <div style="background-color: violet; padding: 10px;">5</div>\n  <div style="background-color: orange; padding: 10px;">6</div>\n</div>',
+        goalCss: '#grid-container {\n  display: grid;\n  grid-template-columns: 1fr 1fr 1fr;\n  gap: 10px;\n}',
+    },
+    {
+        id: 16,
+        title: 'Grid: Item Placement',
+        instruction: 'In our grid, make the first item (class `item-1`) span across all 3 columns.',
+        exampleCode: '.item-1 {\n  grid-column: 1 / 3;\n}',
+        sampleHtml: '<div id="grid-container" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; border: 2px solid #333;">\n  <div class="item-1" style="background-color: lightblue; padding: 10px;">1</div>\n  <div style="background-color: lightcoral; padding: 10px;">2</div>\n  <div style="background-color: lightgreen; padding: 10px;">3</div>\n  <div style="background-color: gold; padding: 10px;">4</div>\n  <div style="background-color: violet; padding: 10px;">5</div>\n</div>',
+        goalCss: '.item-1 {\n  grid-column: 1 / 4;\n}',
+    },
+    
+    // === Block 6: Interactivity ===
+    {
+        id: 17,
+        title: 'Pseudo-classes',
+        instruction: 'Change the background color of the button to `lightgreen` when the user hovers over it using the `:hover` pseudo-class.',
+        exampleCode: 'button:hover {\n  /* your code here */\n}',
+        sampleHtml: '<button style="padding: 10px 20px; border: 1px solid #ccc; transition: background-color 0.3s ease;">Hover Over Me</button>',
+        goalCss: 'button:hover {\n  background-color: lightgreen;\n}',
+    },
+    {
+        id: 18,
+        title: 'Transitions',
+        instruction: 'Add a smooth `transition` to the button. Make the `background-color` and `transform` properties animate over `0.3` seconds. Then, make it slightly larger on hover.',
+        exampleCode: 'button {\n  transition: all 0.3s ease;\n}\n\nbutton:hover {\n  transform: scale(1.1);\n}',
+        sampleHtml: '<button style="padding: 10px 20px; border: none; background-color: dodgerblue; color: white; cursor: pointer;">Hover Me</button>',
+        goalCss: 'button {\n  transition: background-color 0.3s ease-in-out, transform 0.3s ease-in-out;\n}\n\nbutton:hover {\n  background-color: royalblue;\n  transform: scale(1.1);\n}',
+    },
+];
+
+// --- components/icons.tsx ---
+const ArrowRightIcon = (props) => (
+    <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+        <polyline points="12 5 19 12 12 19"></polyline>
+    </svg>
+);
+const ArrowLeftIcon = (props) => (
+    <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+    </svg>
+);
+
+// --- components/Header.tsx ---
+const Header = () => {
+  return (
+    <header className="bg-slate-800/50 backdrop-blur-sm shadow-md p-4 flex items-center justify-between border-b border-slate-700">
+      <div className="flex items-center gap-3">
+        <div className="w-8 h-8 bg-cyan-500 rounded-lg flex items-center justify-center font-bold text-slate-900 text-lg">
+          &lt;/&gt;
+        </div>
+        <h1 className="text-xl font-bold text-slate-100">CSS Trainer</h1>
+      </div>
+    </header>
+  );
+};
+
+// --- components/LessonNavigator.tsx ---
+const LessonNavigator = ({ lessons, currentLessonIndex, onSelectLesson }) => {
+  return (
+    <nav className="w-full md:w-64 lg:w-72 flex-shrink-0 bg-slate-800/50 rounded-lg p-4 border border-slate-700">
+      <h2 className="text-lg font-semibold mb-4 text-cyan-400">Lessons</h2>
+      <ul>
+        {lessons.map((lesson, index) => {
+          const isCurrent = index === currentLessonIndex;
+          
+          return (
+            <li key={lesson.id}>
+              <button
+                onClick={() => onSelectLesson(index)}
+                className={`w-full text-left p-3 rounded-md transition-colors duration-200 flex items-center justify-between ${
+                  isCurrent
+                    ? 'bg-cyan-600/30 text-cyan-300'
+                    : 'hover:bg-slate-700/50 text-slate-300'
+                }`}
+              >
+                <span className="font-medium">{lesson.id}. {lesson.title}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+};
+
+// --- Editor Enhancements ---
+function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/[&<>"']/g, match => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    }[match]));
+}
+
+function highlightCss(code) {
+    let html = escapeHtml(code);
+    // Comments
+    html = html.replace(/(\/\*[\s\S]*?\*\/)/g, `<span class="text-slate-500">$1</span>`);
+    
+    // Selectors (everything before a `{`)
+    html = html.replace(/(^|})([\s\S]*?)(?=\{)/g, (match, prefix, content) => {
+        const coloredContent = content.replace(/([#.:&][\w-]+|[\w-]+|\*|\+|~|>)/g, `<span class="text-cyan-400">$1</span>`);
+        return `${prefix}${coloredContent}`;
+    });
+
+    // Properties
+    html = html.replace(/([a-zA-Z-]+)\s*:/g, `<span class="text-green-400">$1</span>:`);
+    // Values (simple version)
+    html = html.replace(/:\s*([^;}\n]+)/g, (match, value) => `: <span class="text-amber-300">${value}</span>`);
+    // Keywords and numbers inside values
+    html = html.replace(/(<span class="text-amber-300">)(.*?)(<\/span>)/g, (match, open, content, close) => {
+        const newContent = content.replace(/(-?[\d.]+)(px|em|rem|%|s|deg)?|(#[\da-fA-F]{3,6})|(!important)/g, `<span class="text-orange-400">$&</span>`);
+        return `${open}${newContent}${close}`;
+    });
+    return html;
+}
+
+
+const CodeEditor = ({ code, onCodeChange }) => {
+    const textareaRef = React.useRef(null);
+    const highlightRef = React.useRef(null);
+    const [isFocused, setIsFocused] = React.useState(false);
+
+    const handleKeyDown = (e) => {
+        if (e.key === 'Tab') {
+            e.preventDefault();
+            const { selectionStart, selectionEnd, value } = e.target;
+            const newCode = value.substring(0, selectionStart) + '  ' + value.substring(selectionEnd);
+            onCodeChange(newCode);
+            
+            setTimeout(() => {
+                if (textareaRef.current) {
+                    textareaRef.current.selectionStart = textareaRef.current.selectionEnd = selectionStart + 2;
+                }
+            }, 0);
+        }
+    };
+    
+    const handleScroll = (e) => {
+        if (highlightRef.current) {
+            highlightRef.current.scrollTop = e.target.scrollTop;
+            highlightRef.current.scrollLeft = e.target.scrollLeft;
+        }
+    };
+
+    const highlightedCode = highlightCss(code);
+    const commonClasses = "w-full h-full p-4 font-mono text-sm resize-none overflow-auto whitespace-pre-wrap leading-6 tracking-normal box-border";
+
+    return (
+        <div 
+          className={`relative h-full bg-slate-900 rounded-md border transition-colors ${isFocused ? 'border-cyan-500 ring-1 ring-cyan-500' : 'border-slate-600'}`}
+        >
+            <textarea
+                ref={textareaRef}
+                id="code-editor"
+                value={code}
+                onChange={(e) => onCodeChange(e.target.value)}
+                onKeyDown={handleKeyDown}
+                onScroll={handleScroll}
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                className={`${commonClasses} bg-transparent text-transparent caret-white absolute top-0 left-0 z-10 outline-none`}
+                placeholder="Type your CSS here..."
+                spellCheck="false"
+            />
+            <pre
+                ref={highlightRef}
+                aria-hidden="true"
+                className={`${commonClasses} text-slate-100 absolute top-0 left-0 pointer-events-none`}
+            >
+                <code dangerouslySetInnerHTML={{ __html: highlightedCode }} />
+            </pre>
+        </div>
+    );
+};
+
+
+// --- components/EditorPanel.tsx ---
+const EditorPanel = ({ lesson, code, onCodeChange, onNextLesson, onPreviousLesson, isLastLesson, isFirstLesson }) => {
+  return (
+    <div className="bg-slate-800/50 rounded-lg p-6 border border-slate-700 flex flex-col h-full">
+      <div className="flex-shrink-0">
+        <h2 className="text-2xl font-bold text-cyan-400 mb-2">{lesson.title}</h2>
+        <p className="text-slate-300">{lesson.instruction}</p>
+        <div className="mt-4 p-3 bg-slate-900/70 rounded-md border border-slate-700">
+            <h3 className="text-sm font-semibold text-slate-400 mb-2">Example CSS</h3>
+            <pre><code className="text-sm text-cyan-300 font-mono whitespace-pre-wrap">{lesson.exampleCode}</code></pre>
+        </div>
+      </div>
+      
+      <div className="flex-grow flex flex-col mt-4">
+        <label htmlFor="code-editor" className="block text-sm font-medium text-slate-400 mb-2">Your CSS</label>
+        <div className="flex-grow">
+          <CodeEditor code={code} onCodeChange={onCodeChange} />
+        </div>
+      </div>
+
+      <div className="mt-6 flex-shrink-0 flex items-center justify-between">
+        <button
+          onClick={onPreviousLesson}
+          disabled={isFirstLesson}
+          className="bg-slate-600 text-white font-bold py-2 px-4 rounded-md hover:bg-slate-700 disabled:bg-slate-700/50 disabled:cursor-not-allowed transition-colors duration-200 flex items-center gap-2"
+        >
+          <ArrowLeftIcon className="w-5 h-5" /> Previous
+        </button>
+        <button
+          onClick={onNextLesson}
+          disabled={isLastLesson}
+          className="bg-cyan-600 text-white font-bold py-2 px-4 rounded-md hover:bg-cyan-700 disabled:bg-slate-700/50 disabled:cursor-not-allowed transition-colors duration-200 flex items-center gap-2"
+        >
+          Next Lesson <ArrowRightIcon className="w-5 h-5" />
+        </button>
+      </div>
+    </div>
+  );
+};
+
+// --- components/PreviewPanel.tsx ---
+const previewStyles = `
+<style>
+  .preview-content {
+    all: initial;
+    display: block;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+    line-height: 1.5;
+    color: #020617 !important;
+  }
+</style>
+`;
+
+const PreviewPanel = ({ userCss, lesson }) => {
+  const [activeTab, setActiveTab] = React.useState('preview'); // 'preview' or 'goal'
+
+  const createPreviewHtml = (css) => `
+    ${previewStyles}
+    <style>${css}</style>
+    <div class="preview-content">
+      ${lesson.sampleHtml}
+    </div>
+  `;
+
+  const userPreviewHtml = createPreviewHtml(userCss);
+  const goalPreviewHtml = createPreviewHtml(lesson.goalCss);
+
+
+  return (
+    <div className="bg-slate-800/50 rounded-lg p-6 border border-slate-700 flex flex-col h-full">
+        <div className="flex-shrink-0 mb-4 border-b border-slate-700">
+            <nav className="flex -mb-px">
+              <button 
+                onClick={() => setActiveTab('preview')}
+                className={`py-3 px-4 font-medium text-sm border-b-2 transition-colors ${activeTab === 'preview' ? 'border-cyan-500 text-cyan-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
+              >
+                Your Preview
+              </button>
+              <button 
+                onClick={() => setActiveTab('goal')}
+                className={`py-3 px-4 font-medium text-sm border-b-2 transition-colors ${activeTab === 'goal' ? 'border-cyan-500 text-cyan-400' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
+              >
+                Goal
+              </button>
+            </nav>
+        </div>
+
+      <div className="flex-grow min-h-0">
+        {activeTab === 'preview' && (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 h-full">
+                <div className="h-full flex flex-col">
+                    <h3 className="text-sm font-semibold text-slate-400 mb-2 flex-shrink-0">Sample HTML</h3>
+                    <pre className="bg-slate-900 text-sm text-cyan-300 font-mono whitespace-pre-wrap p-4 rounded-md overflow-auto flex-grow">
+                        <code>{lesson.sampleHtml}</code>
+                    </pre>
+                </div>
+                <div className="h-full flex flex-col">
+                    <h3 className="text-sm font-semibold text-slate-400 mb-2 flex-shrink-0">Rendered Output</h3>
+                    <div className="bg-white text-black p-4 rounded-md overflow-auto flex-grow">
+                        <div dangerouslySetInnerHTML={{ __html: userPreviewHtml }} />
+                    </div>
+                </div>
+            </div>
+        )}
+        {activeTab === 'goal' && (
+            <div className="w-full h-full bg-white text-black p-4 rounded-md overflow-auto">
+                <div dangerouslySetInnerHTML={{ __html: goalPreviewHtml }} />
+            </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// --- App.tsx ---
+const App = () => {
+  const [currentLessonIndex, setCurrentLessonIndex] = React.useState(0);
+  const [userCss, setUserCss] = React.useState('');
+  
+  const currentLesson = LESSONS[currentLessonIndex];
+
+  React.useEffect(() => {
+    setUserCss('');
+  }, [currentLessonIndex]);
+
+  const handleCodeChange = (code) => {
+    setUserCss(code);
+  };
+
+  const handleSelectLesson = (index) => {
+    setCurrentLessonIndex(index);
+  };
+  
+  const handleNextLesson = () => {
+    if (currentLessonIndex < LESSONS.length - 1) {
+        setCurrentLessonIndex(prev => prev + 1);
+    }
+  };
+
+  const handlePreviousLesson = () => {
+    if (currentLessonIndex > 0) {
+      setCurrentLessonIndex(prev => prev - 1);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-900 font-sans flex flex-col">
+      <Header />
+      <main className="flex-grow flex flex-col md:flex-row p-4 gap-4">
+        <LessonNavigator 
+          lessons={LESSONS} 
+          currentLessonIndex={currentLessonIndex} 
+          onSelectLesson={handleSelectLesson}
+        />
+        <div className="flex-grow grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <EditorPanel 
+            lesson={currentLesson}
+            code={userCss}
+            onCodeChange={handleCodeChange}
+            onNextLesson={handleNextLesson}
+            onPreviousLesson={handlePreviousLesson}
+            isLastLesson={currentLessonIndex === LESSONS.length - 1}
+            isFirstLesson={currentLessonIndex === 0}
+          />
+          <PreviewPanel userCss={userCss} lesson={currentLesson} />
+        </div>
+      </main>
+    </div>
+  );
+};
+
+// --- index.tsx (mounting logic) ---
+const rootElement = document.getElementById('root');
+const root = ReactDOM.createRoot(rootElement);
+root.render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+);
+    </script>
+  <script type="module" src="/index.tsx"></script>
+</body>
+</html>
